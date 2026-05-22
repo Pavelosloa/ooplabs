@@ -1,0 +1,10 @@
+[
+  {
+    "type": "parrot",
+    "name": "grgr",
+    "age": 24,
+    "weight": 1,
+    "wingspan": "13",
+    "canTalk": true
+  }
+]

@@ -1,0 +1,15 @@
+# Project exclude paths
+/lab3/app.js
+/lab4/plugins/parrot-plugin.js
+/lab4/plugins/penguin-plugin.js
+/lab4/app.js
+/lab5/processors/base64-encoder-plugin.js
+/lab5/processors/compression-plugin.js
+/lab5/processors/xml-transform-plugin.js
+/lab5/app.js
+/lab6/app.js
+/shared/birds.js
+/shared/design-patterns.js
+/shared/plugin-system.js
+/shared/processor-system.js
+/shared/serializer.js

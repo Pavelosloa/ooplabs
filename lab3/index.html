@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Птицы – Иерархия и JSON</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 0 15px;
+      color: #333;
+      background: #f9f9f9;
+    }
+    select, input, button {
+      font-size: 16px;
+      margin: 5px 0;
+    }
+    select {
+      width: 100%;
+      padding: 5px;
+    }
+    label {
+      display: inline-block;
+      width: 150px;
+      margin-top: 5px;
+      vertical-align: middle;
+    }
+    input[type="text"], input[type="number"], input[type="checkbox"] {
+      vertical-align: middle;
+      padding: 4px;
+      width: 180px;
+      box-sizing: border-box;
+    }
+    input[type="checkbox"] {
+      width: auto;
+    }
+    button {
+      padding: 6px 12px;
+      margin-right: 8px;
+      cursor: pointer;
+    }
+    #birdDetails {
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 12px;
+      margin: 12px 0;
+      min-height: 100px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+    #classHierarchy {
+      background: #f4f4f4;
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    #classHierarchy ul {
+      list-style: none;
+      padding-left: 20px;
+    }
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal {
+      background: #fff;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      min-width: 350px;
+      max-width: 90%;
+    }
+    .modal h3 { margin-top: 0; }
+    .modal .form-row { margin: 10px 0; }
+    .modal .form-row label { width: 170px; }
+    .modal .buttons { margin-top: 15px; text-align: right; }
+  </style>
+</head>
+<body>
+<h2>Птицы: иерархия и JSON-сериализация</h2>
+
+<!-- Class hierarchy display -->
+<div id="classHierarchy"></div>
+
+<label for="birdList">Список птиц:</label>
+<select id="birdList" size="6"></select>
+
+<div class="actions">
+  <button id="btnAdd">Добавить</button>
+  <button id="btnDelete">Удалить</button>
+  <button id="btnSaveJson">Сохранить JSON</button>
+  <button id="btnLoadJson">Загрузить JSON</button>
+</div>
+
+<div id="birdDetails">
+  <p>Выберите птицу для просмотра и редактирования</p>
+</div>
+
+<input type="file" id="fileInput" accept=".json" style="display:none">
+
+<!-- Add modal -->
+<div class="modal-overlay" id="addModalOverlay">
+  <div class="modal">
+    <h3>Добавить новую птицу</h3>
+    <div class="form-row">
+      <label for="birdTypeSelect">Тип:</label>
+      <select id="birdTypeSelect">
+        <option value="">-- Выберите тип --</option>
+        <option value="eagle">Орёл</option>
+        <option value="parrot">Попугай</option>
+        <option value="penguin">Пингвин</option>
+        <option value="duck">Утка</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label for="newName">Имя:</label>
+      <input type="text" id="newName" placeholder="Например, Кеша">
+    </div>
+    <div class="form-row">
+      <label for="newAge">Возраст (лет):</label>
+      <input type="number" id="newAge" min="0" step="1" value="1">
+    </div>
+    <div class="form-row">
+      <label for="newWeight">Вес (кг):</label>
+      <input type="number" id="newWeight" min="0.1" step="0.1" value="1.0">
+    </div>
+    <div id="typeSpecificFields"></div>
+    <div class="buttons">
+      <button id="btnModalAdd">Добавить</button>
+      <button id="btnModalCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
