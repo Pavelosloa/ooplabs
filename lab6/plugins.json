@@ -1,0 +1,10 @@
+{
+  "plugins": [
+    "plugins/hummingbird.js",
+    "plugins/ostrich.js",
+    "plugins/xslt-processor.js",
+    "plugins/field-filter.js",
+    "plugins/data-audit.js",
+    "plugins/csv-adapter-importer.js"
+  ]
+}

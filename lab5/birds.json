@@ -1,0 +1,18 @@
+[
+  {
+    "type": "penguin",
+    "name": "ПИНГВИН",
+    "age": 5,
+    "weight": 12,
+    "swimSpeed": 55,
+    "canDive": true
+  },
+  {
+    "type": "eagle",
+    "name": "ГОРОХ",
+    "age": 3,
+    "weight": 55,
+    "wingspan": 3,
+    "preyType": "Сахар"
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "target": "ES2015",
+    "module": "none",
+    "lib": ["ES2020", "DOM"],
+    "outFile": "app.js",
+    "strict": false,
+    "ignoreDeprecations": "6.0"
+  },
+  "files": ["app.ts"]
+}

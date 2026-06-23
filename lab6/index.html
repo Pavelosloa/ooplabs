@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Lab 6: Паттерны — Adapter, Observer, Command</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 20px auto; padding: 0 15px; color: #333; background: #f9f9f9; }
+    select, input, button { font-size: 15px; margin: 4px 0; }
+    select[multiple] { width: 100%; padding: 5px; min-height: 120px; }
+    select { width: 100%; padding: 5px; }
+    label { display: inline-block; width: 175px; margin-top: 4px; vertical-align: middle; }
+    input[type="text"], input[type="number"] { vertical-align: middle; padding: 4px; width: 190px; box-sizing: border-box; }
+    input[type="checkbox"] { width: auto; vertical-align: middle; }
+    button { padding: 6px 14px; margin-right: 6px; cursor: pointer; border: 1px solid #aaa; border-radius: 3px; background: #eee; }
+    button:hover { background: #ddd; }
+    button:disabled { opacity: 0.5; cursor: default; }
+    button.primary { background: #4a90d9; color: #fff; border-color: #3a7bc8; }
+    button.primary:hover { background: #3a7bc8; }
+    button.danger { background: #d94a4a; color: #fff; border-color: #c83a3a; }
+    button.danger:hover { background: #c83a3a; }
+    button.warn { background: #e8a440; color: #fff; border-color: #d69430; }
+    .section { background: #fff; border: 1px solid #ddd; padding: 12px; margin: 10px 0; border-radius: 4px; }
+    .section h3 { margin: 0 0 8px 0; font-size: 15px; color: #555; }
+    #birdDetails { min-height: 80px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; align-items: center; }
+    #classHierarchy { background: #f4f4f6; border: 1px solid #ddd; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; border-radius: 4px; }
+    #classHierarchy ul { list-style: none; padding-left: 20px; margin: 4px 0; }
+    #statusMsg { color: #4a90d9; font-size: 13px; min-height: 18px; margin: 4px 0; }
+    #undoRedoLabel { font-size: 12px; color: #888; margin-left: 8px; }
+    #settingsPanel { display: none; }
+    #settingsPanel h4 { margin: 10px 0 6px; font-size: 14px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+    #settingsPanel .form-row { margin: 6px 0; }
+    #settingsPanel .form-row label { width: 210px; }
+    #settingsPanel select { width: auto; min-width: 150px; }
+    #csvImportSection { display: none; }
+    #csvTextArea { width: 100%; height: 100px; font-family: monospace; font-size: 13px; margin: 8px 0; padding: 6px; border: 1px solid #ccc; border-radius: 3px; }
+    #csvHelp { font-size: 12px; color: #888; margin: 4px 0; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+    .modal { background: #fff; padding: 20px; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.3); min-width: 380px; max-width: 92%; }
+    .modal h3 { margin-top: 0; }
+    .modal .form-row { margin: 8px 0; }
+    .modal .form-row label { width: 180px; }
+    .modal .buttons { margin-top: 14px; text-align: right; }
+    .pattern-badge { display: inline-block; font-size: 10px; background: #e8e0f0; color: #6040a0; padding: 1px 6px; border-radius: 8px; margin-left: 4px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+<h2>Lab 6: Паттерны проектирования
+  <span class="pattern-badge">Adapter</span>
+  <span class="pattern-badge">Observer</span>
+  <span class="pattern-badge">Command</span>
+</h2>
+
+<div id="classHierarchy"></div>
+
+<!-- Undo/Redo toolbar (Command pattern) -->
+<div class="section">
+  <h3>История действий <span class="pattern-badge">Command</span></h3>
+  <div class="actions">
+    <button id="btnUndo" disabled title="Отменить">← Отменить</button>
+    <button id="btnRedo" disabled title="Повторить">Повторить →</button>
+    <span id="undoRedoLabel">История пуста</span>
+  </div>
+</div>
+
+<!-- Plugin management -->
+<div class="section">
+  <h3>Плагины иерархии <span class="pattern-badge">Observer</span></h3>
+  <div id="pluginList"><p><em>Нет загруженных плагинов</em></p></div>
+  <div class="actions">
+    <button id="btnLoadPluginFile">Загрузить плагин из файла</button>
+    <input type="file" id="pluginFileInput" accept=".js" style="display:none">
+  </div>
+</div>
+
+<!-- CSV Import (Adapter pattern) -->
+<div class="section">
+  <h3>Импорт из CSV <span class="pattern-badge">Adapter</span></h3>
+  <p style="font-size:13px;color:#666;">CsvBirdAdapter преобразует CSV-данные в объекты Bird через паттерн Адаптер.</p>
+  <button id="btnImportCsv" class="warn">Импортировать CSV</button>
+  <div id="csvImportSection">
+    <div id="csvHelp">
+      Формат CSV: <code>type,name,age,weight,wingspan,preyType</code> (заголовки гибкие)<br>
+      Пример: <code>eagle,Орёл,5,4.5,2.1,зайцы</code>
+    </div>
+    <textarea id="csvTextArea" placeholder="type,name,age,weight&#10;parrot,Кеша,3,0.5,0.4,true&#10;duck,Дональд,2,1.2,3.0,yellow"></textarea>
+    <div class="actions">
+      <button id="btnDoCsvImport" class="primary">Импортировать</button>
+      <button id="btnCancelCsvImport">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<!-- Processing plugins -->
+<div class="section">
+  <h3>Processing-плагины (pre-save / post-load)</h3>
+  <div id="processingPlugins"><p><em>Нет processing-плагинов</em></p></div>
+</div>
+
+<!-- Settings -->
+<div class="section">
+  <div class="actions">
+    <button id="btnToggleSettings">Настройки обработки</button>
+  </div>
+  <div id="settingsPanel"></div>
+</div>
+
+<!-- Bird list -->
+<div class="section">
+  <h3>Список птиц</h3>
+  <select id="birdList" size="6"></select>
+  <div class="actions">
+    <button id="btnAdd" class="primary">Добавить</button>
+    <button id="btnDelete" class="danger">Удалить</button>
+    <button id="btnSaveJson">Сохранить JSON</button>
+    <button id="btnLoadJson">Загрузить JSON</button>
+  </div>
+</div>
+
+<div id="birdDetails" class="section">
+  <p>Выберите птицу для просмотра и редактирования</p>
+</div>
+
+<div id="statusMsg"></div>
+<input type="file" id="fileInput" accept=".json" style="display:none">
+
+<!-- Add modal -->
+<div class="modal-overlay" id="addModalOverlay">
+  <div class="modal">
+    <h3>Добавить новую птицу</h3>
+    <div class="form-row"><label for="birdTypeSelect">Тип:</label><select id="birdTypeSelect"><option value="">-- Выберите тип --</option></select></div>
+    <div class="form-row"><label for="newName">Имя:</label><input type="text" id="newName" placeholder="Например, Кеша"></div>
+    <div class="form-row"><label for="newAge">Возраст (лет):</label><input type="number" id="newAge" min="0" step="1" value="1"></div>
+    <div class="form-row"><label for="newWeight">Вес (кг):</label><input type="number" id="newWeight" min="0.1" step="0.1" value="1.0"></div>
+    <div id="typeSpecificFields"></div>
+    <div class="buttons">
+      <button id="btnModalAdd" class="primary">Добавить</button>
+      <button id="btnModalCancel">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
